@@ -1,6 +1,7 @@
 /-
 A small pure-Mathlib API for converting finite filter cardinality
 statements into elementwise existence statements and conversely.
+Independently authored by @CCCAUCHY; Apache-2.0; Mathlib only.
 -/
 import Mathlib
 

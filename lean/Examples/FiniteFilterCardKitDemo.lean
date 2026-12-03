@@ -4,7 +4,7 @@ namespace GoldbachCircleToolkitExamples
 
 open GoldbachCircleToolkit
 
- theorem finiteFilterCardPosDemo :
+theorem finiteFilterCardPosDemo :
     0 < (({1, 2, 3} : Finset ℕ).filter (fun n => n = 2)).card ↔
       ∃ n ∈ ({1, 2, 3} : Finset ℕ), n = 2 := by
   simpa using
