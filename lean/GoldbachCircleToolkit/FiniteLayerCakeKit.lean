@@ -63,7 +63,7 @@ theorem sum_mul_eq_sum_sum_filter_lt (s : Finset α) (w f : α → ℕ) {n : ℕ
       = ∑ x ∈ s, w x * (∑ i ∈ Finset.range n, (if i < f x then 1 else 0)) := by
         refine Finset.sum_congr rfl ?_
         intro x hx
-        rw [hlayer x hx]
+        exact congrArg (fun t => w x * t) (hlayer x hx)
     _ = ∑ x ∈ s, ∑ i ∈ Finset.range n, w x * (if i < f x then 1 else 0) := by
         refine Finset.sum_congr rfl ?_
         intro x _
