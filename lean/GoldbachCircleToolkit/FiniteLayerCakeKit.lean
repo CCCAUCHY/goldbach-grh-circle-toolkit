@@ -86,6 +86,6 @@ theorem sum_le_mul_of_forall_card_filter_le (s : Finset α) (f : α → ℕ) {n 
   rw [sum_eq_sum_card_filter_lt s f h]
   calc ∑ i ∈ Finset.range n, (s.filter (fun x => i < f x)).card
       ≤ ∑ _i ∈ Finset.range n, B := Finset.sum_le_sum hB
-    _ = n * B := by simp [Finset.sum_const, mul_comm]
+    _ = n * B := by simp [Finset.sum_const]
 
 end GoldbachCircleToolkit.FiniteLayerCake

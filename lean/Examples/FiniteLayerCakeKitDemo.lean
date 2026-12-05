@@ -27,8 +27,7 @@ theorem finiteLayerCakeWeightedDemo :
 mass is at most `3 * 3`. -/
 theorem finiteLayerCakeBoundDemo :
     ∑ x ∈ ({1, 2, 3} : Finset ℕ), x ≤ 3 * 3 := by
-  have h := FiniteLayerCake.sum_le_mul_of_forall_card_filter_le
+  exact FiniteLayerCake.sum_le_mul_of_forall_card_filter_le
     ({1, 2, 3} : Finset ℕ) (fun x : ℕ => x) (n := 3) (B := 3) (by decide) (by decide)
-  simpa using h
 
 end GoldbachCircleToolkitExamples
