@@ -82,6 +82,7 @@ theorem one_sub_sum_le_prod_one_sub (s : Finset α) (a : α → ℝ)
   | empty => simp
   | insert x s hx ih =>
       have h0x : 0 ≤ a x := h0 x (Finset.mem_insert_self x s)
+      have h1x : a x ≤ 1 := h1 x (Finset.mem_insert_self x s)
       have h0s : ∀ i ∈ s, 0 ≤ a i := fun i hi => h0 i (Finset.mem_insert_of_mem hi)
       have h1s : ∀ i ∈ s, a i ≤ 1 := fun i hi => h1 i (Finset.mem_insert_of_mem hi)
       have hsums : ∑ i ∈ s, a i ≤ 1 := by
@@ -92,7 +93,7 @@ theorem one_sub_sum_le_prod_one_sub (s : Finset α) (a : α → ℝ)
       rw [Finset.sum_insert hx, Finset.prod_insert hx]
       have hstep : (1 - a x) * (1 - ∑ i ∈ s, a i) ≤
           (1 - a x) * ∏ i ∈ s, (1 - a i) :=
-        mul_le_mul_of_nonneg_left ih' (by linarith)
+        mul_le_mul_of_nonneg_left ih' (by linarith [h1x])
       have hnonneg : 0 ≤ a x * ∑ i ∈ s, a i :=
         mul_nonneg h0x (Finset.sum_nonneg h0s)
       nlinarith [hstep, hnonneg]
