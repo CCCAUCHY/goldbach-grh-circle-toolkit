@@ -44,6 +44,6 @@ theorem finiteCoveringPigeonholePredicateDemo :
     ∃ x ∈ ({0, 1, 2, 3, 4} : Finset ℕ), ∀ i ∈ ({0, 1} : Finset ℕ), x ≠ i := by
   have h := FiniteCoveringPigeonhole.exists_forall_not_of_sum_card_filter_lt
     ({0, 1, 2, 3, 4} : Finset ℕ) ({0, 1} : Finset ℕ) (fun i x => x = i) (by decide)
-  simpa using h
+  exact h
 
 end GoldbachCircleToolkitExamples
