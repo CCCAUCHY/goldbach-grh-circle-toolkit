@@ -30,7 +30,7 @@ class CompileFastTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
         self.file = self.root / "Proof.lean"
-        self.file.write_text("theorem t : True := trivial\n", encoding="utf-8")
+        self.file.write_text("theorem t : True := trivial\n", encoding="utf-8", newline="\n")
         self.repo = self.root / "repo"
         (self.repo / "lean").mkdir(parents=True)
         self.stub = self.root / "stub"

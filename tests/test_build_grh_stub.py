@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -82,7 +83,7 @@ class BuildGrhStubTest(unittest.TestCase):
             for p in reversed(patches):
                 p.stop()
         env = self.runs[0][1]
-        self.assertTrue(env["LEAN_PATH"].startswith(str(self.out.resolve()) + ":"))
+        self.assertTrue(env["LEAN_PATH"].startswith(str(self.out.resolve()) + os.pathsep))
         self.assertTrue(env["LEAN_PATH"].endswith("/base/lean/path"))
 
     def test_lean_failure_propagates(self):
