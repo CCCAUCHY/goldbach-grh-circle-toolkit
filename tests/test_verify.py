@@ -1,6 +1,7 @@
 """Tests for verify.py module discovery and executable lookup (stdlib unittest, offline)."""
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 import unittest
@@ -17,7 +18,7 @@ def make_tree(root: Path, files: dict[str, str]) -> Path:
     for rel, text in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
     return root / "lean"
 
 
@@ -53,13 +54,15 @@ class DiscoverOrderedModulesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             lean = make_tree(Path(tmp), {
                 "lean/GoldbachCircleToolkit/A.lean": (
-                    "/-\nimport GoldbachCircleToolkit.C\n-}\nimport Mathlib\n"
+                    "/-\nimport GoldbachCircleToolkit.C\n-/\n"
+                    "import GoldbachCircleToolkit.B\nimport Mathlib\n"
                 ),
+                "lean/GoldbachCircleToolkit/B.lean": "import Mathlib\n",
                 "lean/GoldbachCircleToolkit/C.lean": "import Mathlib\n",
             })
             self.assertEqual(
                 names(verify.discover_ordered_modules(lean)),
-                ["GoldbachCircleToolkit.A", "GoldbachCircleToolkit.C"],
+                ["GoldbachCircleToolkit.B", "GoldbachCircleToolkit.A", "GoldbachCircleToolkit.C"],
             )
 
     def test_line_comment_imports_are_ignored(self):
@@ -148,12 +151,12 @@ class DiscoverOrderedModulesTest(unittest.TestCase):
 
 class FindExeTest(unittest.TestCase):
     def test_explicit_path_wins(self):
-        self.assertEqual(verify.find_exe("lean", Path("/custom/lean"), None), "/custom/lean")
+        self.assertEqual(verify.find_exe("lean", Path("/custom/lean"), None), str(Path("/custom/lean")))
 
     def test_elan_home_binary_is_used_when_present(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
-            binary = home / "bin" / "lean"
+            binary = home / "bin" / ("lean.exe" if os.name == "nt" else "lean")
             binary.parent.mkdir()
             binary.write_text("#!/bin/sh\n", encoding="utf-8")
             self.assertEqual(verify.find_exe("lean", None, home), str(binary))
