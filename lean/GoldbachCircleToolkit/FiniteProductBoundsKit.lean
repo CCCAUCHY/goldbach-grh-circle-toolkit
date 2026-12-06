@@ -30,27 +30,46 @@ variable {α : Type*}
 theorem prod_one_add_le_exp_sum (s : Finset α) (a : α → ℝ)
     (ha : ∀ i ∈ s, 0 ≤ a i) :
     ∏ i ∈ s, (1 + a i) ≤ Real.exp (∑ i ∈ s, a i) := by
-  have h : ∏ i ∈ s, (1 + a i) ≤ ∏ i ∈ s, Real.exp (a i) := by
-    refine Finset.prod_le_prod ?_ ?_
-    · intro i hi
-      linarith [ha i hi]
-    · intro i _
-      linarith [Real.add_one_le_exp (a i)]
-  rwa [← Real.exp_sum] at h
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert x s hx ih =>
+      rw [Finset.prod_insert hx, Finset.sum_insert hx]
+      have hx0 : 0 ≤ a x := ha x (Finset.mem_insert_self x s)
+      have hs0 : ∀ i ∈ s, 0 ≤ a i := fun i hi => ha i (Finset.mem_insert_of_mem hi)
+      have ih' := ih hs0
+      have h1 : 1 + a x ≤ Real.exp (a x) := by
+        linarith [Real.add_one_le_exp (a x)]
+      have h2 : 0 ≤ ∏ i ∈ s, (1 + a i) :=
+        Finset.prod_nonneg fun i hi => by linarith [hs0 i hi]
+      have h3 : 0 ≤ Real.exp (a x) := (Real.exp_pos _).le
+      calc (1 + a x) * ∏ i ∈ s, (1 + a i)
+          ≤ Real.exp (a x) * Real.exp (∑ i ∈ s, a i) := mul_le_mul h1 ih' h2 h3
+        _ = Real.exp (a x + ∑ i ∈ s, a i) := (Real.exp_add _ _).symm
 
 /-- **Complement product bound.** For `a i ≤ 1`, the product `∏ (1 - a i)` is at
 most `exp (-∑ a i)`. -/
 theorem prod_one_sub_le_exp_neg_sum (s : Finset α) (a : α → ℝ)
     (ha : ∀ i ∈ s, a i ≤ 1) :
     ∏ i ∈ s, (1 - a i) ≤ Real.exp (-∑ i ∈ s, a i) := by
-  have h : ∏ i ∈ s, (1 - a i) ≤ ∏ i ∈ s, Real.exp (-a i) := by
-    refine Finset.prod_le_prod ?_ ?_
-    · intro i hi
-      linarith [ha i hi]
-    · intro i _
-      exact Real.one_sub_le_exp_neg (a i)
-  rw [← Real.exp_sum] at h
-  simpa [Finset.sum_neg_distrib] using h
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert x s hx ih =>
+      rw [Finset.prod_insert hx, Finset.sum_insert hx]
+      have hx1 : a x ≤ 1 := ha x (Finset.mem_insert_self x s)
+      have hs1 : ∀ i ∈ s, a i ≤ 1 := fun i hi => ha i (Finset.mem_insert_of_mem hi)
+      have ih' := ih hs1
+      have h1 : 1 - a x ≤ Real.exp (-a x) := Real.one_sub_le_exp_neg (a x)
+      have h2 : 0 ≤ ∏ i ∈ s, (1 - a i) :=
+        Finset.prod_nonneg fun i hi => by linarith [hs1 i hi]
+      have h3 : 0 ≤ Real.exp (-a x) := (Real.exp_pos _).le
+      calc (1 - a x) * ∏ i ∈ s, (1 - a i)
+          ≤ Real.exp (-a x) * Real.exp (-∑ i ∈ s, a i) := mul_le_mul h1 ih' h2 h3
+        _ = Real.exp (-a x + -∑ i ∈ s, a i) := (Real.exp_add _ _).symm
+        _ = Real.exp (-(a x + ∑ i ∈ s, a i)) := by
+            congr 1
+            ring
 
 /-- **Weierstrass product inequality.** If `0 ≤ a i ≤ 1` and `∑ a i ≤ 1`, then
 `1 - ∑ a i ≤ ∏ (1 - a i)`. -/
@@ -63,7 +82,6 @@ theorem one_sub_sum_le_prod_one_sub (s : Finset α) (a : α → ℝ)
   | empty => simp
   | insert x s hx ih =>
       have h0x : 0 ≤ a x := h0 x (Finset.mem_insert_self x s)
-      have h1x : a x ≤ 1 := h1 x (Finset.mem_insert_self x s)
       have h0s : ∀ i ∈ s, 0 ≤ a i := fun i hi => h0 i (Finset.mem_insert_of_mem hi)
       have h1s : ∀ i ∈ s, a i ≤ 1 := fun i hi => h1 i (Finset.mem_insert_of_mem hi)
       have hsums : ∑ i ∈ s, a i ≤ 1 := by
