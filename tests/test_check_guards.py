@@ -38,7 +38,7 @@ def make_repo(root: Path) -> Path:
 
 def make_proof(root: Path, text: str = "theorem t : True := trivial\n") -> Path:
     proof = root / "Proof.lean"
-    proof.write_text(text, encoding="utf-8")
+    proof.write_text(text, encoding="utf-8", newline="\n")
     return proof
 
 
